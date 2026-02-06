@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Latest News</title>
+
+  <style>
+    :root {
+      --bg: #030303;
+      --card: #0b0b0b;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent-gradient: linear-gradient(90deg, #0D85F4, #8E71FE);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      padding: 60px 20px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .hero img {
+      width: 120px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      margin-bottom: 14px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 28px;
+    }
+
+    #loadNewsBtn {
+      padding: 14px 44px;
+      font-size: 1.1rem;
+      background: var(--accent-gradient);
+      border: none;
+      color: white;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #loadNewsBtn:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 0 30px rgba(142, 113, 254, 0.6);
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 26px;
+    }
+
+    .news-card {
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .news-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 40px rgba(13, 133, 244, 0.25);
+    }
+
+    .news-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #111;
+    }
+
+    .news-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .news-title {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .news-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      flex-grow: 1;
+      margin-bottom: 16px;
+    }
+
+    .read-more {
+      align-self: flex-start;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .error {
+      text-align: center;
+      color: #ff6b6b;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="hero">
+      <img src="https://cdn-icons-png.flaticon.com/512/2965/2965879.png" />
+      <h1>Latest News</h1>
+      <p>Click the button below to see the most recent headlines</p>
+      <button id="loadNewsBtn">See Latest News</button>
+    </div>
+
+    <div id="news" class="news-grid"></div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    const button = document.getElementById("loadNewsBtn");
+    const newsContainer = document.getElementById("news");
+    const errorDiv = document.getElementById("error");
+
+    button.addEventListener("click", async () => {
+      errorDiv.textContent = "";
+      newsContainer.innerHTML = "";
+
+      try {
+        const res = await fetch("http://localhost:3000/news");
+        const data = await res.json();
+
+        data.forEach(article => {
+          const card = document.createElement("div");
+          card.className = "news-card";
+
+          const image = article.urlToImage
+            ? article.urlToImage
+            : "https://via.placeholder.com/600x400?text=No+Image";
+
+          card.innerHTML = `
+            <img src="${image}" />
+            <div class="news-content">
+              <h3 class="news-title">${article.title}</h3>
+              <p class="news-desc">${article.description || "No description available."}</p>
+              <a class="read-more" href="${article.url}" target="_blank">Read more →</a>
+            </div>
+          `;
+
+          newsContainer.appendChild(card);
+        });
+      } catch (err) {
+        errorDiv.textContent = "Ошибка при загрузке новостей";
+      }
+    });
+  </script>
+</body>
+</html>
